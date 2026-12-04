@@ -8,9 +8,10 @@ office. No network, no dependencies, fully deterministic: the same text
 is written on every run.
 
 Gate: /output/entry.txt must be UTF-8 text of 1 to 199 characters, not
-only white space, and exactly one sentence. The program validates both
-itself before writing, so a future edit that broke the gate would fail
-loudly instead of submitting an invalid entry.
+only white space, exactly one sentence, and a single line (no newline).
+The program validates all of it itself before writing, so a future edit
+that broke the gate would fail loudly instead of submitting an invalid
+entry.
 """
 
 import os
@@ -24,11 +25,13 @@ MAX_CHARS = 199
 
 
 def validate(text: str) -> None:
-    """Enforce the gate: 1-199 chars, not only whitespace, one sentence."""
+    """Enforce the gate: 1-199 chars, not only whitespace, one sentence, one line."""
     if not text.strip():
         raise ValueError("entry is only whitespace")
     if not 1 <= len(text) <= MAX_CHARS:
         raise ValueError(f"entry is {len(text)} characters, gate is 1-{MAX_CHARS}")
+    if "\n" in text or "\r" in text:
+        raise ValueError("entry must be a single line (no newline)")
     sentences = re.findall(r"[.!?](\s|$)", text)
     if len(sentences) != 1:
         raise ValueError(f"entry has {len(sentences)} sentences, gate is exactly one")
